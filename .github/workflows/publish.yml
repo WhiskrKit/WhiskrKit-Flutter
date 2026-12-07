@@ -5,17 +5,19 @@ on:
     tags:
       # Publish whenever a version tag is pushed, e.g. v0.1.1.
       - 'v[0-9]+.[0-9]+.[0-9]+*'
-  # Manual re-run (e.g. pub.dev hiccuped) — pick the tag as the ref in the UI.
+  # Manual re-run (e.g. pub.dev hiccuped). Pick the tag as the ref in the UI.
   workflow_dispatch:
 
 jobs:
   publish:
     runs-on: ubuntu-latest
+    # Prevents a stuck run from hanging for hours.
+    timeout-minutes: 10
 
-    # id-token: write is what makes this tokenless: pub.dev's Automated
-    # Publishing exchanges this short-lived OIDC token for an upload credential,
-    # so there is no long-lived secret to store or rotate. Must be configured
-    # on pub.dev (package Admin -> Automated publishing) for the exchange to work.
+    # id-token: write lets GitHub issue the OIDC token. The setup-dart step
+    # below fetches it and configures pub to use it, so there is no long-lived
+    # secret to store or rotate. Must be configured on pub.dev
+    # (package Admin -> Automated publishing) for the exchange to work.
     permissions:
       id-token: write
       contents: read
@@ -40,6 +42,9 @@ jobs:
 
       - name: Install dependencies
         run: flutter pub get
+
+      - name: Set up Dart (pub.dev OIDC token)
+        uses: dart-lang/setup-dart@v1
 
       - name: Publish
         run: flutter pub publish --force
