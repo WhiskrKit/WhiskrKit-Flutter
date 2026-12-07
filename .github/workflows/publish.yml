@@ -3,19 +3,13 @@ name: Publish to pub.dev
 on:
   push:
     tags:
-      # Publish whenever a version tag is pushed, e.g. v0.1.1.
       - 'v[0-9]+.[0-9]+.[0-9]+*'
-  # Manual re-run (e.g. pub.dev hiccuped) — pick the tag as the ref in the UI.
   workflow_dispatch:
 
 jobs:
   publish:
     runs-on: ubuntu-latest
-
-    # id-token: write is what makes this tokenless: pub.dev's Automated
-    # Publishing exchanges this short-lived OIDC token for an upload credential,
-    # so there is no long-lived secret to store or rotate. Must be configured
-    # on pub.dev (package Admin -> Automated publishing) for the exchange to work.
+    timeout-minutes: 10
     permissions:
       id-token: write
       contents: read
@@ -40,6 +34,15 @@ jobs:
 
       - name: Install dependencies
         run: flutter pub get
+
+      # Exchange GitHub's OIDC token for pub.dev access. No secrets needed.
+      - name: Authenticate with pub.dev (OIDC)
+        run: |
+          PUB_TOKEN=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://pub.dev" | jq -r '.value')
+          echo "::add-mask::$PUB_TOKEN"
+          echo "PUB_TOKEN=$PUB_TOKEN" >> "$GITHUB_ENV"
+          flutter pub token add https://pub.dev --env-var PUB_TOKEN
 
       - name: Publish
         run: flutter pub publish --force

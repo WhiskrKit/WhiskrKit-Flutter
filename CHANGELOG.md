@@ -1,3 +1,7 @@
+## 0.3.1
+
+* No code changes. Fixes the release workflow so the 0.3.0 changes can be published to pub.dev.
+
 ## 0.3.0
 
 Mirrors native SDK version 0.3.0. No changes to the Dart API.
