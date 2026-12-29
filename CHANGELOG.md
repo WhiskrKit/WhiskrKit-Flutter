@@ -1,3 +1,14 @@
+## 0.3.2
+
+No changes to the Dart API.
+
+- Requires whiskrkit-swift 0.3.1, which adds a privacy manifest
+  (`PrivacyInfo.xcprivacy`). It declares the SDK's use of `UserDefaults` and the
+  data it collects, and Xcode includes it in your app's privacy report. Android
+  still uses whiskrkit-android 0.3.0.
+- If you use CocoaPods with `spm_pkg`, set its `:version` to `0.3.1` in your
+  Podfile.
+
 ## 0.3.1
 
 * No code changes. Fixes the release workflow so the 0.3.0 changes can be published to pub.dev.
