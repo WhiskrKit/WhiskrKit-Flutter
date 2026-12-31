@@ -5,8 +5,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/whiskrkit/whiskrkit-swift.git",
       "state" : {
-        "revision" : "fdd958ddd059490d232a21608822db9cf10aa61c",
-        "version" : "0.3.1"
+        "revision" : "4e405a3bb89a6ccbef343f0097acf3cc14a8035b",
+        "version" : "0.3.2"
       }
     }
   ],

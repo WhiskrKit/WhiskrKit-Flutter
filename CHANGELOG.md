@@ -1,3 +1,23 @@
+## 0.5.0
+
+Requires whiskrkit-swift 0.3.2. If you use CocoaPods with `spm_pkg`, set its
+`:version` to `0.3.2` in your Podfile. Android still uses whiskrkit-android 0.3.0.
+
+### Added
+
+- `fontFamily` in `WhiskrKitTheme`: use a font from your app's `pubspec.yaml`
+  for the survey text on iOS and Android.
+
+### Fixed
+
+These come with whiskrkit-swift 0.3.2 and only affect iOS:
+
+- Score buttons, thumbs and the text field stay readable when the survey's
+  background doesn't match the device's light or dark mode.
+- `secondaryText` is drawn exactly as given. It was shown at half opacity, so
+  surveys with their own `secondaryText` now show stronger subtitles.
+- The title and subtitle at the top of full-screen surveys use the theme's colors.
+
 ## 0.4.0
 
 Still requires whiskrkit-swift 0.3.1 and whiskrkit-android 0.3.0.

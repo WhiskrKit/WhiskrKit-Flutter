@@ -65,6 +65,8 @@ class _WhiskrKitExampleState extends State<WhiskrKitExample> {
         secondaryText: Color(0xFFA5A5C0),
       ),
     ),
+    // Bundled in this app's pubspec.yaml.
+    'Raleway': WhiskrKitTheme(fontFamily: 'Raleway'),
   };
   var _themeName = 'Default';
 

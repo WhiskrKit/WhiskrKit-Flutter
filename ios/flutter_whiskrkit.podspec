@@ -9,13 +9,13 @@
 #   target 'Runner' do
 #     spm_pkg "WhiskrKit",
 #             :url => "https://github.com/whiskrkit/whiskrkit-swift.git",
-#             :version => "0.3.1"
+#             :version => "0.3.2"
 #     ...
 #   end
 #
 Pod::Spec.new do |s|
   s.name             = 'flutter_whiskrkit'
-  s.version          = '0.4.0'
+  s.version          = '0.5.0'
   s.summary          = 'Flutter wrapper for the WhiskrKit in-app survey SDK.'
   s.description      = <<-DESC
 Flutter wrapper for WhiskrKit, the native in-app survey SDK. Surveys render as
