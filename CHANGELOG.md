@@ -1,4 +1,6 @@
-## Unreleased
+## 0.4.0
+
+Still requires whiskrkit-swift 0.3.1 and whiskrkit-android 0.3.0.
 
 ### Added
 
