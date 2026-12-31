@@ -15,7 +15,6 @@ import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import eu.whiskrkit.SurveyCompletion
 import eu.whiskrkit.WhiskrKit
-import eu.whiskrkit.ui.WhiskrKitHost
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
@@ -157,6 +156,13 @@ class FlutterWhiskrkitPlugin :
                 result.success(null)
             }
 
+            "setTheme" -> {
+                // No theme restores the default look.
+                val theme = call.argument<Map<String, Any?>>("theme")?.let(SurveyTheme::fromMap) ?: SurveyTheme()
+                mainHandler.post { SurveyTheme.current = theme }
+                result.success(null)
+            }
+
             else -> result.notImplemented()
         }
     }
@@ -196,7 +202,7 @@ class FlutterWhiskrkitPlugin :
             },
         )
 
-        host.setContent { WhiskrKitHost { } }
+        host.setContent { ThemedWhiskrKitHost() }
         root.addView(
             host,
             ViewGroup.LayoutParams(

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import 'flutter_whiskrkit_platform_interface.dart';
 import 'survey_completion.dart';
+import 'survey_theme.dart';
 
 /// An implementation of [FlutterWhiskrkitPlatform] that uses method channels.
 ///
@@ -84,6 +85,13 @@ class MethodChannelFlutterWhiskrkit extends FlutterWhiskrkitPlatform {
   @override
   Future<void> clearAttributes() {
     return methodChannel.invokeMethod<void>('clearAttributes');
+  }
+
+  @override
+  Future<void> setTheme(WhiskrKitTheme? theme) {
+    return methodChannel.invokeMethod<void>('setTheme', {
+      'theme': theme == null ? null : surveyThemeToMap(theme),
+    });
   }
 
   @override

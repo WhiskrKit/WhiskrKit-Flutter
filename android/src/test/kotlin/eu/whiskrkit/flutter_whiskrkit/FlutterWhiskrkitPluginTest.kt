@@ -1,5 +1,6 @@
 package eu.whiskrkit.flutter_whiskrkit
 
+import androidx.compose.ui.graphics.Color
 import eu.whiskrkit.SurveyCompletion
 import eu.whiskrkit.SurveyCompletion.Answer
 import eu.whiskrkit.SurveyCompletion.QuestionType
@@ -47,6 +48,30 @@ internal class FlutterWhiskrkitPluginTest {
             listOf("scaleRating", "symbolRating", "thumbsRating", "textualSurvey", "multipleChoice"),
             QuestionType.entries.map { it.channelName },
         )
+    }
+
+    @Test
+    fun themeKeepsDefaultsForWhatTheMapLeavesOut() {
+        assertEquals(SurveyTheme(), SurveyTheme.fromMap(mapOf("light" to emptyMap<String, Any>())))
+
+        val theme = SurveyTheme.fromMap(
+            mapOf(
+                // The Flutter codec sends 0xAARRGGBB numbers as Long.
+                "light" to mapOf("accent" to 0xFF0066CCL),
+                "dark" to mapOf("background" to 0xFF1B1B2FL),
+                "buttonCornerRadius" to 24.0,
+            ),
+        )
+        assertEquals(SurveyColors.LightDefaults.copy(accent = Color(0xFF0066CC)), theme.light)
+        assertEquals(
+            SurveyColors.DarkDefaults.copy(
+                sheetBackground = Color(0xFF1B1B2F),
+                toastBackground = Color(0xFF1B1B2F),
+            ),
+            theme.dark,
+        )
+        assertEquals(24f, theme.buttonCornerRadius)
+        assertEquals(null, theme.toastCornerRadius)
     }
 
     @Test

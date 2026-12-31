@@ -46,6 +46,34 @@ class _WhiskrKitExampleState extends State<WhiskrKitExample> {
     });
   }
 
+  // "Brand" has its own dark accent; "Midnight" uses the same dark
+  // colors in light and dark mode.
+  static const _themes = <String, WhiskrKitTheme?>{
+    'Default': null,
+    'Brand': WhiskrKitTheme(
+      colors: WhiskrKitColors(accent: Color(0xFF0066CC)),
+      darkColors: WhiskrKitColors(accent: Color(0xFFF5C542)),
+      buttonCornerRadius: 24,
+      toastCornerRadius: 24,
+    ),
+    'Midnight': WhiskrKitTheme(
+      colors: WhiskrKitColors(
+        accent: Color(0xFFF5C542),
+        onAccent: Color(0xFF1B1B2F),
+        background: Color(0xFF1B1B2F),
+        text: Color(0xFFF2F2F7),
+        secondaryText: Color(0xFFA5A5C0),
+      ),
+    ),
+  };
+  var _themeName = 'Default';
+
+  Future<void> _setTheme(String name) async {
+    await _whiskrkit.setTheme(_themes[name]);
+    setState(() => _themeName = name);
+    _appendLog('setTheme($name)');
+  }
+
   late final _presets = <String, String>{
     'Toast': 'welcome-toast',
     'Sheet': 'choice-survey',
@@ -134,6 +162,19 @@ class _WhiskrKitExampleState extends State<WhiskrKitExample> {
                       onSelected: (_) => setState(
                         () => _surveyIdController.text = entry.value,
                       ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text('Theme', style: Theme.of(context).textTheme.labelSmall),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final name in _themes.keys)
+                    ChoiceChip(
+                      label: Text(name),
+                      selected: _themeName == name,
+                      onSelected: (_) => _setTheme(name),
                     ),
                 ],
               ),

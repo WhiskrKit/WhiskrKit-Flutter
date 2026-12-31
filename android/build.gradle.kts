@@ -84,6 +84,9 @@ dependencies {
     // The native WhiskrKit SDK. Its Compose runtime/ui dependencies are `api`,
     // which is what lets this module reference ComposeView and WhiskrKitHost.
     implementation("eu.whiskrkit:whiskrkit-android:0.3.0")
+    // Provides the colors around the survey host. Same version as
+    // whiskrkit-android, which has it as a runtime-only dependency.
+    implementation("androidx.compose.material3:material3:1.4.0")
 
     testImplementation("org.jetbrains.kotlin:kotlin-test")
     testImplementation("org.mockito:mockito-core:5.0.0")

@@ -98,6 +98,7 @@ await whiskrkit.present('welcome-toast');
 | `setAttributes(attributes)` | `Map<String, Object>` | `Future<void>` | iOS, Android |
 | `removeAttribute(key)` | `String key` | `Future<void>` | iOS, Android |
 | `clearAttributes()` | — | `Future<void>` | iOS, Android |
+| `setTheme(theme)` | `WhiskrKitTheme? theme`, `null` restores the default | `Future<void>` | iOS, Android |
 | `onSurveyCompleted` | — | `Stream<SurveyCompletion>` | iOS, Android |
 
 The returned futures complete when the call has been **dispatched to the
@@ -125,6 +126,47 @@ Values are strings, finite numbers or bools; anything else throws an
 values up to 256 characters; the native SDK trims the rest. Do not send
 personal data (emails, phone numbers, names, IBANs, card numbers): the server
 drops it See [Privacy](https://whiskrkit.eu/docs/attributes/#privacy).
+
+### Theming
+
+By default surveys are black and white, and follow the system's light or dark
+mode. Use `setTheme` to match your brand:
+
+```dart
+await whiskrkit.setTheme(const WhiskrKitTheme(
+  colors: WhiskrKitColors(accent: Color(0xFF0066CC)),
+  darkColors: WhiskrKitColors(accent: Color(0xFF4DA3FF)),
+  buttonCornerRadius: 12,
+  toastCornerRadius: 16,
+));
+
+await whiskrkit.setTheme(null); // back to the default look
+```
+
+Every color is optional:
+
+| Color | Used for | When left out |
+| --- | --- | --- |
+| `accent` | Primary button background | Default |
+| `onAccent` | Primary button text | Black or white, whichever is easier to read on a custom `accent` |
+| `background` | Sheet, full-screen and toast background | Default |
+| `text` | Titles, body text and the secondary button | Default |
+| `secondaryText` | Subtitles and descriptions | Default |
+| `selection` | Selected multiple-choice options | Same as `accent` |
+
+A color missing from `darkColors` uses its value in `colors`, then the default.
+So a color you only set in `colors` is the same in both modes: when you set
+`background`, `text` or `secondaryText`, set it in `darkColors` too. Dark mode is the system setting, not your app's
+`themeMode`.
+
+On iOS, score buttons, thumbs and the text field keep system colors that follow
+light or dark mode. So use a light `background` in light mode and a dark one in
+dark mode, rather than one dark background for both.
+
+Each call replaces the whole theme. Call it before or after `initialize`. The
+theme lives in memory only, so set it again at launch. A radius that is negative or not finite throws an `ArgumentError`.
+
+Fonts, and the colors of stars, thumbs and rating scales, can't be changed.
 
 ### Survey completion
 
