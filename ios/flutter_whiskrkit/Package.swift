@@ -14,9 +14,9 @@ let package = Package(
     ],
     dependencies: [
         .package(name: "FlutterFramework", path: "../FlutterFramework"),
-        // The native WhiskrKit SDK. 0.3.1 adds its privacy manifest, 0.3.0 rating
+        // The native WhiskrKit SDK. 0.3.2 fixes contrast, 0.3.1 adds its privacy manifest, 0.3.0 rating
         // metrics, 0.2.0 the attributes and onSurveyCompleted callback bridged here.
-        .package(url: "https://github.com/whiskrkit/whiskrkit-swift.git", exact: "0.3.1")
+        .package(url: "https://github.com/whiskrkit/whiskrkit-swift.git", exact: "0.3.2")
     ],
     targets: [
         .target(

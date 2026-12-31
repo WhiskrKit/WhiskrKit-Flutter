@@ -60,6 +60,7 @@ class WhiskrKitTheme {
     this.darkColors = const WhiskrKitColors(),
     this.buttonCornerRadius,
     this.toastCornerRadius,
+    this.fontFamily,
   });
 
   /// Colors for light mode, and for dark mode where [darkColors] has none.
@@ -74,24 +75,38 @@ class WhiskrKitTheme {
   /// Corner radius of toasts, in logical pixels.
   final double? toastCornerRadius;
 
+  /// Font of the survey text: a family from the `fonts` section of your app's
+  /// `pubspec.yaml`. For a font that comes from a package, write
+  /// `packages/<package>/<family>`.
+  final String? fontFamily;
+
   @override
   bool operator ==(Object other) =>
       other is WhiskrKitTheme &&
       other.colors == colors &&
       other.darkColors == darkColors &&
       other.buttonCornerRadius == buttonCornerRadius &&
-      other.toastCornerRadius == toastCornerRadius;
+      other.toastCornerRadius == toastCornerRadius &&
+      other.fontFamily == fontFamily;
 
   @override
-  int get hashCode =>
-      Object.hash(colors, darkColors, buttonCornerRadius, toastCornerRadius);
+  int get hashCode => Object.hash(
+    colors,
+    darkColors,
+    buttonCornerRadius,
+    toastCornerRadius,
+    fontFamily,
+  );
 }
 
 /// The map the native plugins read: `light` and `dark` colors as 0xAARRGGBB
-/// numbers, and the corner radii. The colors that follow from others are
-/// worked out here, so the native side only fills in defaults. A color that is
+/// numbers, the corner radii, and the font files from [surveyFonts]. The colors
+/// that follow from others are worked out here, so the native side only fills in defaults. A color that is
 /// absent is the default.
-Map<String, Object> surveyThemeToMap(WhiskrKitTheme theme) {
+Map<String, Object> surveyThemeToMap(
+  WhiskrKitTheme theme, {
+  List<Map<String, Object>>? fonts,
+}) {
   final light = _roles(theme.colors);
   final dark = {...light, ..._roles(theme.darkColors)};
   return {
@@ -99,7 +114,34 @@ Map<String, Object> surveyThemeToMap(WhiskrKitTheme theme) {
     'dark': _withDerivedColors(dark),
     'buttonCornerRadius': ?theme.buttonCornerRadius,
     'toastCornerRadius': ?theme.toastCornerRadius,
+    'fonts': ?fonts,
   };
+}
+
+/// The upright font files of [family], as `asset` and `weight`, looked up in
+/// [manifest]: the parsed `FontManifest.json` that Flutter builds from every
+/// `pubspec.yaml`. Throws an [ArgumentError] when the app doesn't bundle it.
+List<Map<String, Object>> surveyFonts(String family, Object? manifest) {
+  final families = (manifest as List<Object?>? ?? const [])
+      .cast<Map<Object?, Object?>>();
+  for (final entry in families) {
+    if (entry['family'] != family) continue;
+    final files = (entry['fonts'] as List<Object?>? ?? const [])
+        .cast<Map<Object?, Object?>>();
+    final upright = files.where((file) => file['style'] != 'italic');
+    return [
+      for (final file in upright.isEmpty ? files : upright)
+        {
+          'asset': file['asset']! as String,
+          'weight': (file['weight'] as num?)?.toInt() ?? 400,
+        },
+    ];
+  }
+  throw ArgumentError.value(
+    family,
+    'fontFamily',
+    'Not a font this app bundles. Add it to the fonts section of pubspec.yaml',
+  );
 }
 
 Map<String, int> _roles(WhiskrKitColors colors) => {

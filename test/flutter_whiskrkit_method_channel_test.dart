@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_whiskrkit/flutter_whiskrkit_method_channel.dart';
@@ -275,6 +277,87 @@ void main() {
 
     test('ignores a map without a survey id', () {
       expect(SurveyCompletion.fromMap({'answers': []}), isNull);
+    });
+  });
+
+  group('fontFamily', () {
+    const manifest = [
+      {
+        'family': 'Raleway',
+        'fonts': [
+          {'asset': 'fonts/Raleway-Regular.ttf'},
+          {'asset': 'fonts/Raleway-SemiBold.ttf', 'weight': 600},
+          {'asset': 'fonts/Raleway-Italic.ttf', 'style': 'italic'},
+        ],
+      },
+      {
+        'family': 'packages/brand/Script',
+        'fonts': [
+          {'asset': 'packages/brand/Script.otf', 'style': 'italic'},
+        ],
+      },
+    ];
+
+    setUp(() {
+      rootBundle.clear();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMessageHandler('flutter/assets', (message) async {
+            final key = const StringCodec().decodeMessage(message);
+            return key == 'FontManifest.json'
+                ? const StringCodec().encodeMessage(jsonEncode(manifest))
+                : null;
+          });
+    });
+
+    tearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMessageHandler('flutter/assets', null);
+    });
+
+    Object? sentFonts(MethodCall call) =>
+        ((call.arguments as Map)['theme'] as Map)['fonts'];
+
+    test('sends the upright files of the family', () async {
+      await platform.setTheme(const WhiskrKitTheme(fontFamily: 'Raleway'));
+
+      expect(sentFonts(log.single), [
+        {'asset': 'fonts/Raleway-Regular.ttf', 'weight': 400},
+        {'asset': 'fonts/Raleway-SemiBold.ttf', 'weight': 600},
+      ]);
+    });
+
+    test('sends an italic-only family from a package', () async {
+      await platform.setTheme(
+        const WhiskrKitTheme(fontFamily: 'packages/brand/Script'),
+      );
+
+      expect(sentFonts(log.single), [
+        {'asset': 'packages/brand/Script.otf', 'weight': 400},
+      ]);
+    });
+
+    test('rejects a family the app does not bundle', () async {
+      await expectLater(
+        platform.setTheme(const WhiskrKitTheme(fontFamily: 'Helvetica')),
+        throwsArgumentError,
+      );
+      expect(log, isEmpty);
+    });
+
+    test('a theme without a font sends none', () async {
+      await platform.setTheme(const WhiskrKitTheme());
+
+      expect(sentFonts(log.single), isNull);
+    });
+
+    test('the latest call wins while the manifest loads', () async {
+      final first = platform.setTheme(
+        const WhiskrKitTheme(fontFamily: 'Raleway'),
+      );
+      await platform.setTheme(null);
+      await first;
+
+      expect(log.single.arguments, {'theme': null});
     });
   });
 }

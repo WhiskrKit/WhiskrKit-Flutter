@@ -1,7 +1,7 @@
 ![WhiskrKit logo](https://whiskrkit.eu/WhiskrKit_logo.png)
 # WhiskrKit for Flutter - The purr-fect feedback toolkit for modern apps.
 
-![version](https://img.shields.io/badge/version-0.4.0-blue) ![MIT](https://img.shields.io/badge/license-MIT-green)
+![version](https://img.shields.io/badge/version-0.5.0-blue) ![MIT](https://img.shields.io/badge/license-MIT-green)
 
 WhiskrKit provides a flexible and easy-to-use API for presenting questionnaires and
 feedback forms in your Flutter applications. This is the Flutter wrapper for
@@ -48,7 +48,7 @@ plugin 'cocoapods-spm'
 target 'Runner' do
   spm_pkg "WhiskrKit",
           :url => "https://github.com/whiskrkit/whiskrkit-swift.git",
-          :version => "0.3.1"
+          :version => "0.3.2"
   # ...
 end
 ```
@@ -138,6 +138,7 @@ await whiskrkit.setTheme(const WhiskrKitTheme(
   darkColors: WhiskrKitColors(accent: Color(0xFF4DA3FF)),
   buttonCornerRadius: 12,
   toastCornerRadius: 16,
+  fontFamily: 'Raleway',
 ));
 
 await whiskrkit.setTheme(null); // back to the default look
@@ -166,7 +167,36 @@ dark mode, rather than one dark background for both.
 Each call replaces the whole theme. Call it before or after `initialize`. The
 theme lives in memory only, so set it again at launch. A radius that is negative or not finite throws an `ArgumentError`.
 
-Fonts, and the colors of stars, thumbs and rating scales, can't be changed.
+The colors of stars, thumbs and rating scales can't be changed.
+
+#### Custom fonts
+
+Surveys can use any font that is bundled in your app. Add it to your app's
+`pubspec.yaml`, as you would for Flutter text, and pass its `family`:
+
+```yaml
+flutter:
+  fonts:
+    - family: Raleway
+      fonts:
+        - asset: fonts/Raleway-Regular.ttf
+        - asset: fonts/Raleway-SemiBold.ttf
+          weight: 600
+```
+
+You don't have to add the font to the iOS or Android project: the plugin does
+that. A few things to know:
+
+- Include a bold or semibold file for titles. Without one, titles are drawn in
+  the regular weight on iOS.
+- For a font that comes from a package, pass `packages/<package>/<family>`.
+- Fonts that are downloaded while the app runs, which is what `google_fonts`
+  does by default, don't work.
+- A family that your app doesn't bundle throws an `ArgumentError`.
+- On iOS, score buttons, thumbs, the text field, small labels and the title bar of
+  full-screen surveys keep the system font. On Android the font is used for all
+  text.
+- Text keeps growing with the user's text size setting.
 
 ### Survey completion
 

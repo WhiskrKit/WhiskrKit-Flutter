@@ -53,6 +53,14 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # The font of the "Raleway" survey theme. Surveys can use every font listed here.
+  fonts:
+    - family: Raleway
+      fonts:
+        - asset: fonts/Raleway-Regular.ttf
+        - asset: fonts/Raleway-SemiBold.ttf
+          weight: 600
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

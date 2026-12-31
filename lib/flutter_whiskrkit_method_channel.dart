@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -16,6 +17,9 @@ class MethodChannelFlutterWhiskrkit extends FlutterWhiskrkitPlatform {
   /// The method channel used to interact with the native platform.
   @visibleForTesting
   final methodChannel = const MethodChannel('flutter_whiskrkit');
+
+  /// How often [setTheme] was called, to tell which call is the latest.
+  var _setThemeCalls = 0;
 
   final _completions = StreamController<SurveyCompletion>.broadcast();
   bool _listening = false;
@@ -88,9 +92,19 @@ class MethodChannelFlutterWhiskrkit extends FlutterWhiskrkitPlatform {
   }
 
   @override
-  Future<void> setTheme(WhiskrKitTheme? theme) {
-    return methodChannel.invokeMethod<void>('setTheme', {
-      'theme': theme == null ? null : surveyThemeToMap(theme),
+  Future<void> setTheme(WhiskrKitTheme? theme) async {
+    final call = ++_setThemeCalls;
+    final family = theme?.fontFamily;
+    final fonts = family == null
+        ? null
+        : surveyFonts(
+            family,
+            jsonDecode(await rootBundle.loadString('FontManifest.json')),
+          );
+    // A later call may have finished first while the manifest loaded.
+    if (call != _setThemeCalls) return;
+    await methodChannel.invokeMethod<void>('setTheme', {
+      'theme': theme == null ? null : surveyThemeToMap(theme, fonts: fonts),
     });
   }
 

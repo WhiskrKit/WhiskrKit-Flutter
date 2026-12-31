@@ -112,13 +112,14 @@ class FlutterWhiskrkit {
     return FlutterWhiskrkitPlatform.instance.clearAttributes();
   }
 
-  /// Sets the colors and corner radii of surveys on iOS and Android.
+  /// Sets the colors, corner radii and font of surveys on iOS and Android.
   ///
   /// ```dart
   /// await whiskrkit.setTheme(const WhiskrKitTheme(
   ///   colors: WhiskrKitColors(accent: Color(0xFF0066CC)),
   ///   darkColors: WhiskrKitColors(accent: Color(0xFF4DA3FF)),
   ///   buttonCornerRadius: 12,
+  ///   fontFamily: 'Merriweather',
   /// ));
   /// ```
   ///
@@ -131,7 +132,7 @@ class FlutterWhiskrkit {
   /// set it again at launch.
   ///
   /// Throws an [ArgumentError] for a corner radius that is negative or not
-  /// finite.
+  /// finite, and for a [WhiskrKitTheme.fontFamily] that your app doesn't bundle.
   Future<void> setTheme(WhiskrKitTheme? theme) {
     _checkCornerRadius('buttonCornerRadius', theme?.buttonCornerRadius);
     _checkCornerRadius('toastCornerRadius', theme?.toastCornerRadius);

@@ -6,6 +6,7 @@ import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.text.font.FontFamily
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.setViewTreeLifecycleOwner
@@ -42,12 +43,14 @@ class FlutterWhiskrkitPlugin :
     MethodCallHandler,
     ActivityAware {
     private lateinit var channel: MethodChannel
+    private lateinit var flutterAssets: FlutterPlugin.FlutterAssets
     private var applicationContext: android.content.Context? = null
     private var activity: Activity? = null
     private val mainHandler = Handler(Looper.getMainLooper())
 
     override fun onAttachedToEngine(flutterPluginBinding: FlutterPlugin.FlutterPluginBinding) {
         applicationContext = flutterPluginBinding.applicationContext
+        flutterAssets = flutterPluginBinding.flutterAssets
         channel = MethodChannel(flutterPluginBinding.binaryMessenger, "flutter_whiskrkit")
         channel.setMethodCallHandler(this)
         // Called on the main thread, where MethodChannel calls must be made.
@@ -158,7 +161,9 @@ class FlutterWhiskrkitPlugin :
 
             "setTheme" -> {
                 // No theme restores the default look.
-                val theme = call.argument<Map<String, Any?>>("theme")?.let(SurveyTheme::fromMap) ?: SurveyTheme()
+                val theme = call.argument<Map<String, Any?>>("theme")
+                    ?.let { SurveyTheme.fromMap(it, loadFont(it)) }
+                    ?: SurveyTheme()
                 mainHandler.post { SurveyTheme.current = theme }
                 result.success(null)
             }
@@ -167,6 +172,13 @@ class FlutterWhiskrkitPlugin :
         }
     }
 
+
+    @Suppress("UNCHECKED_CAST")
+    private fun loadFont(theme: Map<String, Any?>): FontFamily? {
+        val files = theme["fonts"] as? List<Map<String, Any?>> ?: return null
+        val assets = applicationContext?.assets ?: return null
+        return SurveyFont.load(files, assets) { flutterAssets.getAssetFilePathByName(it) }
+    }
 
     /**
      * Mounts the WhiskrKitHost composable in a ComposeView laid over the

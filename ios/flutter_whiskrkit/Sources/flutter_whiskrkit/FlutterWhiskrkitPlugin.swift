@@ -107,7 +107,9 @@ public class FlutterWhiskrkitPlugin: NSObject, FlutterPlugin {
 
     case "setTheme":
       // No theme restores the default look.
-      let theme = (args?["theme"] as? [String: Any]).map(SurveyTheme.make) ?? .systemStyle
+      let map = args?["theme"] as? [String: Any]
+      let font = (map?["fonts"] as? [[String: Any]]).flatMap(SurveyFont.init(flutterAssets:))
+      let theme = map.map { SurveyTheme.make(from: $0, font: font) } ?? .systemStyle
       Task { @MainActor in
         WhiskrKit.shared.setTheme(theme)
       }
