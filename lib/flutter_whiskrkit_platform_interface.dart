@@ -2,6 +2,7 @@ import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 import 'flutter_whiskrkit_method_channel.dart';
 import 'survey_completion.dart';
+import 'survey_theme.dart';
 
 abstract class FlutterWhiskrkitPlatform extends PlatformInterface {
   /// Constructs a FlutterWhiskrkitPlatform.
@@ -51,6 +52,11 @@ abstract class FlutterWhiskrkitPlatform extends PlatformInterface {
 
   Future<void> clearAttributes() {
     throw UnimplementedError('clearAttributes() has not been implemented.');
+  }
+
+  /// `null` restores the default look.
+  Future<void> setTheme(WhiskrKitTheme? theme) {
+    throw UnimplementedError('setTheme() has not been implemented.');
   }
 
   Stream<SurveyCompletion> get onSurveyCompleted {

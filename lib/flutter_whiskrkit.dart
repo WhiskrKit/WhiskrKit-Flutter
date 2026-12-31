@@ -12,8 +12,10 @@ library;
 
 import 'flutter_whiskrkit_platform_interface.dart';
 import 'survey_completion.dart';
+import 'survey_theme.dart';
 
 export 'survey_completion.dart';
+export 'survey_theme.dart' show WhiskrKitColors, WhiskrKitTheme;
 
 /// Entry point of the WhiskrKit Flutter plugin.
 ///
@@ -110,6 +112,32 @@ class FlutterWhiskrkit {
     return FlutterWhiskrkitPlatform.instance.clearAttributes();
   }
 
+  /// Sets the colors and corner radii of surveys on iOS and Android.
+  ///
+  /// ```dart
+  /// await whiskrkit.setTheme(const WhiskrKitTheme(
+  ///   colors: WhiskrKitColors(accent: Color(0xFF0066CC)),
+  ///   darkColors: WhiskrKitColors(accent: Color(0xFF4DA3FF)),
+  ///   buttonCornerRadius: 12,
+  /// ));
+  /// ```
+  ///
+  /// Surveys follow the system's light or dark mode, not your app's
+  /// `themeMode`. A color missing from [WhiskrKitTheme.darkColors] uses its
+  /// value in [WhiskrKitTheme.colors], then the default.
+  ///
+  /// Each call replaces the whole theme; `null` restores the default look.
+  /// Call it before or after [initialize]. The theme lives in memory only, so
+  /// set it again at launch.
+  ///
+  /// Throws an [ArgumentError] for a corner radius that is negative or not
+  /// finite.
+  Future<void> setTheme(WhiskrKitTheme? theme) {
+    _checkCornerRadius('buttonCornerRadius', theme?.buttonCornerRadius);
+    _checkCornerRadius('toastCornerRadius', theme?.toastCornerRadius);
+    return FlutterWhiskrkitPlatform.instance.setTheme(theme);
+  }
+
   /// Emits each time the user submits a survey, with the survey id and the
   /// answers given (question id, question type and value).
   ///
@@ -126,6 +154,16 @@ class FlutterWhiskrkit {
   /// ```
   Stream<SurveyCompletion> get onSurveyCompleted =>
       FlutterWhiskrkitPlatform.instance.onSurveyCompleted;
+
+  static void _checkCornerRadius(String name, double? radius) {
+    if (radius != null && (!radius.isFinite || radius < 0)) {
+      throw ArgumentError.value(
+        radius,
+        name,
+        'A corner radius must be a finite number of 0 or more',
+      );
+    }
+  }
 
   static void _checkAttributeValue(String key, Object value) {
     final ok =

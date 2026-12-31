@@ -53,6 +53,15 @@ class MockFlutterWhiskrkitPlatform
     return Future.value();
   }
 
+  WhiskrKitTheme? theme;
+
+  @override
+  Future<void> setTheme(WhiskrKitTheme? theme) {
+    calls.add('setTheme');
+    this.theme = theme;
+    return Future.value();
+  }
+
   final completions = StreamController<SurveyCompletion>.broadcast();
 
   @override
@@ -158,6 +167,40 @@ void main() {
         'removeAttribute(tier)',
         'clearAttributes()',
       ]);
+    });
+  });
+
+  group('setTheme', () {
+    late FlutterWhiskrkit plugin;
+    late MockFlutterWhiskrkitPlatform fakePlatform;
+
+    setUp(() {
+      plugin = FlutterWhiskrkit();
+      fakePlatform = MockFlutterWhiskrkitPlatform();
+      FlutterWhiskrkitPlatform.instance = fakePlatform;
+    });
+
+    test('forwards the theme and null', () async {
+      const theme = WhiskrKitTheme(buttonCornerRadius: 0);
+      await plugin.setTheme(theme);
+      expect(fakePlatform.theme, theme);
+      await plugin.setTheme(null);
+      expect(fakePlatform.theme, isNull);
+      expect(fakePlatform.calls, ['setTheme', 'setTheme']);
+    });
+
+    test('rejects radii that are negative or not finite', () {
+      for (final radius in [-1.0, double.nan, double.infinity]) {
+        expect(
+          () => plugin.setTheme(WhiskrKitTheme(buttonCornerRadius: radius)),
+          throwsArgumentError,
+        );
+        expect(
+          () => plugin.setTheme(WhiskrKitTheme(toastCornerRadius: radius)),
+          throwsArgumentError,
+        );
+      }
+      expect(fakePlatform.calls, isEmpty);
     });
   });
 

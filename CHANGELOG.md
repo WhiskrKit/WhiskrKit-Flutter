@@ -1,3 +1,22 @@
+## 0.4.0
+
+Still requires whiskrkit-swift 0.3.1 and whiskrkit-android 0.3.0.
+
+### Added
+
+- `setTheme`: set the colors and corner radii of surveys on iOS and Android,
+  with separate colors for dark mode. `setTheme(null)` restores the default look.
+
+### Changed
+
+- On Android, surveys without a theme are now black and white, like on iOS.
+  They used Material's default purple before.
+
+### Fixed
+
+- On Android, surveys now follow the system's dark mode. They always used light
+  colors before.
+
 ## 0.3.2
 
 No changes to the Dart API.

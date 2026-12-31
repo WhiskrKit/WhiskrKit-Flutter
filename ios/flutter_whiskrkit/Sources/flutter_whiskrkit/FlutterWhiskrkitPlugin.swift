@@ -105,6 +105,14 @@ public class FlutterWhiskrkitPlugin: NSObject, FlutterPlugin {
       }
       result(nil)
 
+    case "setTheme":
+      // No theme restores the default look.
+      let theme = (args?["theme"] as? [String: Any]).map(SurveyTheme.make) ?? .systemStyle
+      Task { @MainActor in
+        WhiskrKit.shared.setTheme(theme)
+      }
+      result(nil)
+
     default:
       result(FlutterMethodNotImplemented)
     }

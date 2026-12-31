@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_whiskrkit/flutter_whiskrkit_method_channel.dart';
 import 'package:flutter_whiskrkit/survey_completion.dart';
+import 'package:flutter_whiskrkit/survey_theme.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -70,6 +71,96 @@ void main() {
       'attributes': {'tier': 'gold', 'beta': true},
     });
     expect(log[3].arguments, {'key': 'tier'});
+  });
+
+  group('setTheme', () {
+    Future<Object?> sent(WhiskrKitTheme? theme) async {
+      await platform.setTheme(theme);
+      expect(log.last.method, 'setTheme');
+      return (log.last.arguments as Map)['theme'];
+    }
+
+    test('sends null, and leaves out what is not set', () async {
+      expect(await sent(null), isNull);
+      expect(await sent(const WhiskrKitTheme()), {'light': {}, 'dark': {}});
+    });
+
+    test('sends every role and radius', () async {
+      const expected = {
+        'accent': 0xff010203,
+        'onAccent': 0xff040506,
+        'background': 0xffffffff,
+        'text': 0xff070809,
+        'secondaryText': 0x800a0b0c,
+        'selection': 0xffff0000,
+        'selectionBackground': 0xffe6e6e6,
+      };
+      expect(
+        await sent(
+          const WhiskrKitTheme(
+            colors: WhiskrKitColors(
+              accent: Color(0xff010203),
+              onAccent: Color(0xff040506),
+              background: Color(0xffffffff),
+              text: Color(0xff070809),
+              secondaryText: Color(0x800a0b0c),
+              selection: Color(0xffff0000),
+            ),
+            buttonCornerRadius: 0,
+            toastCornerRadius: 16.5,
+          ),
+        ),
+        {
+          'light': expected,
+          'dark': expected,
+          'buttonCornerRadius': 0.0,
+          'toastCornerRadius': 16.5,
+        },
+      );
+    });
+
+    test('dark colors fall back to the light ones, not the reverse', () async {
+      expect(
+        await sent(
+          const WhiskrKitTheme(
+            colors: WhiskrKitColors(secondaryText: Color(0xff222222)),
+            darkColors: WhiskrKitColors(text: Color(0xffeeeeee)),
+          ),
+        ),
+        {
+          'light': {'secondaryText': 0xff222222},
+          'dark': {'secondaryText': 0xff222222, 'text': 0xffeeeeee},
+        },
+      );
+    });
+
+    test('derives colors per mode', () async {
+      expect(
+        await sent(
+          const WhiskrKitTheme(
+            colors: WhiskrKitColors(accent: Color(0xff0066cc)),
+            darkColors: WhiskrKitColors(
+              accent: Color(0xfff5c542),
+              background: Color(0xff1b1b2f),
+            ),
+          ),
+        ),
+        {
+          'light': {
+            'accent': 0xff0066cc,
+            'onAccent': 0xffffffff,
+            'selection': 0xff0066cc,
+          },
+          'dark': {
+            'accent': 0xfff5c542,
+            'onAccent': 0xff000000,
+            'selection': 0xfff5c542,
+            'background': 0xff1b1b2f,
+            'selectionBackground': 0xff323244,
+          },
+        },
+      );
+    });
   });
 
   group('onSurveyCompleted', () {
